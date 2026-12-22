@@ -20,6 +20,10 @@ const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
 );
 
 const categories = [...new Set(allPosts.map((p) => p.data.category))];
+const categoryCounts = new Map<string, number>();
+for (const p of allPosts) {
+  categoryCounts.set(p.data.category, (categoryCounts.get(p.data.category) ?? 0) + 1);
+}
 
 const searchIndex = allPosts.map((post) => ({
   slug: post.id,
@@ -51,15 +55,68 @@ const searchIndexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
   </section>
 
   <div class="toolbar">
-    <div class="category-filter">
-      <span class="label">分类</span>
-      <span aria-hidden="true">/</span>
-      <span class="category-select-wrap">
-        <select class="category-select" id="category-select" aria-label="按分类筛选">
-          <option value="">全部</option>
-          {categories.map((c) => <option value={c}>{c}</option>)}
-        </select>
-      </span>
+    <div class="category-dropdown" id="category-dropdown">
+      <button
+        type="button"
+        class="category-trigger"
+        id="category-trigger"
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls="category-panel"
+      >
+        <span class="label">分类</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span class="category-current" id="category-current">全部</span>
+        <svg
+          class="category-chevron"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M6 9l6 6 6-6"></path>
+        </svg>
+      </button>
+      <div class="category-panel" id="category-panel" role="listbox" aria-label="按分类筛选" hidden>
+        <button
+          type="button"
+          class="category-option selected"
+          role="option"
+          aria-selected="true"
+          data-category=""
+        >
+          <span class="check" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12.5l5 5L20 6.5"></path>
+            </svg>
+          </span>
+          <span class="name">全部文章</span>
+          <span class="count mono">{allPosts.length}</span>
+        </button>
+        <div class="category-divider" aria-hidden="true"></div>
+        {
+          categories.map((c) => (
+            <button
+              type="button"
+              class="category-option"
+              role="option"
+              aria-selected="false"
+              data-category={c}
+            >
+              <span class="check" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 12.5l5 5L20 6.5"></path>
+                </svg>
+              </span>
+              <span class="name">{c}</span>
+              <span class="count mono">{categoryCounts.get(c)}</span>
+            </button>
+          ))
+        }
+      </div>
     </div>
     <label class="search-box">
       <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true">
@@ -98,9 +155,14 @@ const searchIndexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
       var grid = document.getElementById('post-grid');
       var empty = document.getElementById('empty-state');
       var input = document.getElementById('search-input');
-      var select = document.getElementById('category-select');
+      var dropdown = document.getElementById('category-dropdown');
+      var trigger = document.getElementById('category-trigger');
+      var panel = document.getElementById('category-panel');
+      var currentLabel = document.getElementById('category-current');
       var pagination = document.getElementById('pagination');
-      if (!grid || !input || !select) return;
+      if (!grid || !input || !dropdown || !trigger || !panel) return;
+      var options = Array.prototype.slice.call(panel.querySelectorAll('.category-option'));
+      var currentCat = '';
       var index = [];
       try {
         index = JSON.parse(document.getElementById('search-index').textContent);
@@ -135,7 +197,7 @@ const searchIndexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
 
       function apply() {
         var q = input.value.trim().toLowerCase();
-        var cat = select.value;
+        var cat = currentCat;
         if (!q && !cat) {
           grid.innerHTML = defaultHtml;
           empty.classList.remove('visible');
@@ -158,7 +220,76 @@ const searchIndexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
       }
 
       input.addEventListener('input', apply);
-      select.addEventListener('change', apply);
+
+      function isOpen() {
+        return !panel.hidden;
+      }
+      function openPanel() {
+        panel.hidden = false;
+        dropdown.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+      function closePanel() {
+        panel.hidden = true;
+        dropdown.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+      function selectOption(opt) {
+        currentCat = opt.getAttribute('data-category') || '';
+        options.forEach(function (o) {
+          var on = o === opt;
+          o.classList.toggle('selected', on);
+          o.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        currentLabel.textContent = currentCat || '全部';
+        closePanel();
+        apply();
+      }
+
+      trigger.addEventListener('click', function () {
+        if (isOpen()) closePanel();
+        else openPanel();
+      });
+      trigger.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          openPanel();
+          var sel = panel.querySelector('.category-option.selected') || options[0];
+          if (sel) sel.focus();
+        }
+      });
+      options.forEach(function (opt, i) {
+        opt.addEventListener('click', function () {
+          selectOption(opt);
+          trigger.focus();
+        });
+        opt.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            (options[i + 1] || options[0]).focus();
+          } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            (options[i - 1] || options[options.length - 1]).focus();
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            options[0].focus();
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            options[options.length - 1].focus();
+          } else if (e.key === 'Tab') {
+            closePanel();
+          }
+        });
+      });
+      document.addEventListener('click', function (e) {
+        if (isOpen() && !dropdown.contains(e.target)) closePanel();
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && isOpen()) {
+          closePanel();
+          trigger.focus();
+        }
+      });
     })();
   </script>
 </BaseLayout>
