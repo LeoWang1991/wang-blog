@@ -3,5 +3,5 @@ import { defineConfig } from 'astro/config';
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://wang-blog.vercel.app',
+  site: 'https://wangjx.vercel.app',
 });
