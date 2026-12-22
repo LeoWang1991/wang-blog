@@ -178,11 +178,14 @@ const searchIndexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
       }
 
       function card(p) {
-        var cover = p.cover
-          ? '<img class="post-cover" src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" loading="lazy" />'
-          : '<div class="cover-placeholder" aria-hidden="true"><span>' +
-            esc(p.title.charAt(0)) +
-            '</span></div>';
+        var cover =
+          '<span class="post-cover-wrap">' +
+          (p.cover
+            ? '<img class="post-cover" src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" loading="lazy" />'
+            : '<span class="cover-placeholder" aria-hidden="true"><span>' +
+              esc(p.title.charAt(0)) +
+              '</span></span>') +
+          '</span>';
         return (
           '<a class="post-card" href="/posts/' + esc(p.slug) + '/">' +
           cover +

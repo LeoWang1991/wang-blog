@@ -11,15 +11,17 @@ const { title, description, pubDate, cover } = post.data;
 ---
 
 <a class="post-card" href={`/posts/${post.id}/`}>
-  {
-    cover ? (
-      <img class="post-cover" src={cover} alt={title} loading="lazy" />
-    ) : (
-      <div class="cover-placeholder" aria-hidden="true">
-        <span>{title.charAt(0)}</span>
-      </div>
-    )
-  }
+  <span class="post-cover-wrap">
+    {
+      cover ? (
+        <img class="post-cover" src={cover} alt={title} loading="lazy" />
+      ) : (
+        <span class="cover-placeholder" aria-hidden="true">
+          <span>{title.charAt(0)}</span>
+        </span>
+      )
+    }
+  </span>
   <time class="post-card-date mono" datetime={pubDate.toISOString()}>
     {fmtDate(pubDate)}
   </time>
