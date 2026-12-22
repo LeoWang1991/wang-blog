@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { fmtDate } from '../utils/posts';
+
+interface Props {
+  post: CollectionEntry<'posts'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, cover } = post.data;
+---
+
+<a class="post-card" href={`/posts/${post.id}/`}>
+  {
+    cover ? (
+      <img class="post-cover" src={cover} alt={title} loading="lazy" />
+    ) : (
+      <div class="cover-placeholder" aria-hidden="true">
+        <span>{title.charAt(0)}</span>
+      </div>
+    )
+  }
+  <time class="post-card-date mono" datetime={pubDate.toISOString()}>
+    {fmtDate(pubDate)}
+  </time>
+  <h2 class="post-card-title">{title}</h2>
+  {description && <p class="post-card-desc">{description}</p>}
+</a>

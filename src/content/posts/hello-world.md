@@ -3,6 +3,8 @@ title: '小站开张'
 description: '一个新的个人博客，用来记录生活与技术。'
 pubDate: 2026-12-22
 tags: ['随记']
+category: '随记'
+cover: '/covers/hello-world.svg'
 draft: false
 ---
 

@@ -1,1 +1,1 @@
-{"dependencies":{"@astrojs/rss":"^4.0.20","astro":"^7.5.3"},"name":"wang-blog","private":true,"scripts":{"astro":"astro","build":"astro build","dev":"astro dev","preview":"astro preview"},"type":"module","version":"0.1.0"}
+{"dependencies":{"@astrojs/rss":"^4.0.20","@astrojs/sitemap":"^3.7.8","astro":"^7.5.3"},"name":"wang-blog","private":true,"scripts":{"astro":"astro","build":"astro build","dev":"astro dev","preview":"astro preview"},"type":"module","version":"0.1.0"}

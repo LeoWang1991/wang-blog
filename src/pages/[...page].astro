@@ -1,0 +1,164 @@
+---
+import { getCollection } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE_AUTHOR, SITE_SLOGAN, GITHUB_URL, GITHUB_NAME } from '../consts';
+import { fmtDate, stripMarkdown } from '../utils/posts';
+
+export const getStaticPaths: GetStaticPaths = async ({ paginate }) => {
+  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+  return paginate(posts, { pageSize: 10 });
+};
+
+const { page } = Astro.props;
+
+const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const categories = [...new Set(allPosts.map((p) => p.data.category))];
+
+const searchIndex = allPosts.map((post) => ({
+  slug: post.id,
+  title: post.data.title,
+  description: post.data.description,
+  date: fmtDate(post.data.pubDate),
+  category: post.data.category,
+  tags: post.data.tags,
+  cover: post.data.cover ?? null,
+  body: stripMarkdown(post.body),
+}));
+const searchIndexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
+---
+
+<BaseLayout>
+  <section class="author-block">
+    <h1 class="author-name">{SITE_AUTHOR}</h1>
+    <div class="author-social">
+      <a href={GITHUB_URL}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path
+            d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"
+          ></path>
+        </svg>
+        {GITHUB_NAME}
+      </a>
+    </div>
+    <p class="author-slogan">{SITE_SLOGAN}</p>
+  </section>
+
+  <div class="toolbar">
+    <div class="category-filter">
+      <span class="label">分类</span>
+      <span aria-hidden="true">/</span>
+      <span class="category-select-wrap">
+        <select class="category-select" id="category-select" aria-label="按分类筛选">
+          <option value="">全部</option>
+          {categories.map((c) => <option value={c}>{c}</option>)}
+        </select>
+      </span>
+    </div>
+    <label class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M21 21l-4.3-4.3" stroke-linecap="round"></path>
+      </svg>
+      <input
+        class="search-input"
+        id="search-input"
+        type="search"
+        placeholder="搜索文章"
+        autocomplete="off"
+        aria-label="搜索文章"
+      />
+    </label>
+  </div>
+
+  <div class="post-grid" id="post-grid">
+    {page.data.map((post) => <PostCard post={post} />)}
+  </div>
+  <p class="empty-state" id="empty-state">没有找到文章</p>
+
+  {
+    page.lastPage > 1 && (
+      <nav class="pagination mono" id="pagination" aria-label="分页">
+        {page.url.prev ? <a href={page.url.prev}>← 上一页</a> : <span />}
+        <span class="spacer" />
+        {page.url.next ? <a href={page.url.next}>下一页 →</a> : <span />}
+      </nav>
+    )
+  }
+
+  <script type="application/json" id="search-index" set:html={searchIndexJson} />
+  <script is:inline>
+    (function () {
+      var grid = document.getElementById('post-grid');
+      var empty = document.getElementById('empty-state');
+      var input = document.getElementById('search-input');
+      var select = document.getElementById('category-select');
+      var pagination = document.getElementById('pagination');
+      if (!grid || !input || !select) return;
+      var index = [];
+      try {
+        index = JSON.parse(document.getElementById('search-index').textContent);
+      } catch (e) {}
+      var defaultHtml = grid.innerHTML;
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function card(p) {
+        var cover = p.cover
+          ? '<img class="post-cover" src="' + esc(p.cover) + '" alt="' + esc(p.title) + '" loading="lazy" />'
+          : '<div class="cover-placeholder" aria-hidden="true"><span>' +
+            esc(p.title.charAt(0)) +
+            '</span></div>';
+        return (
+          '<a class="post-card" href="/posts/' + esc(p.slug) + '/">' +
+          cover +
+          '<time class="post-card-date mono">' + esc(p.date) + '</time>' +
+          '<h2 class="post-card-title">' + esc(p.title) + '</h2>' +
+          (p.description
+            ? '<p class="post-card-desc">' + esc(p.description) + '</p>'
+            : '') +
+          '</a>'
+        );
+      }
+
+      function apply() {
+        var q = input.value.trim().toLowerCase();
+        var cat = select.value;
+        if (!q && !cat) {
+          grid.innerHTML = defaultHtml;
+          empty.classList.remove('visible');
+          if (pagination) pagination.classList.remove('hidden');
+          return;
+        }
+        var terms = q ? q.split(/\s+/) : [];
+        var results = index.filter(function (p) {
+          if (cat && p.category !== cat) return false;
+          if (!terms.length) return true;
+          var hay = (
+            p.title + ' ' + p.description + ' ' + p.category + ' ' +
+            p.tags.join(' ') + ' ' + p.body
+          ).toLowerCase();
+          return terms.every(function (t) { return hay.indexOf(t) !== -1; });
+        });
+        grid.innerHTML = results.map(card).join('');
+        empty.classList.toggle('visible', results.length === 0);
+        if (pagination) pagination.classList.add('hidden');
+      }
+
+      input.addEventListener('input', apply);
+      select.addEventListener('change', apply);
+    })();
+  </script>
+</BaseLayout>

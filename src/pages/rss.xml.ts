@@ -16,7 +16,7 @@ export async function GET(context: APIContext) {
       description: post.data.description,
       pubDate: post.data.pubDate,
       link: `/posts/${post.id}/`,
-      categories: post.data.tags,
+      categories: [post.data.category, ...post.data.tags],
     })),
     customData: '<language>zh-cn</language>',
   });

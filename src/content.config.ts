@@ -9,6 +9,8 @@ const posts = defineCollection({
     description: z.string().default(''),
     pubDate: z.coerce.date(),
     tags: z.array(z.string()).default([]),
+    category: z.string().default('随记'),
+    cover: z.string().optional(),
     draft: z.boolean().default(false),
   }),
 });

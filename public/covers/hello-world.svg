@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" role="img" aria-label="小站开张线稿">
+  <rect width="1200" height="600" fill="#f7f5f0"/>
+  <g fill="none" stroke="#2b2b2b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ground -->
+    <line x1="180" y1="500" x2="1020" y2="500" stroke-width="4"/>
+    <g stroke="#c9c9c9">
+      <line x1="240" y1="528" x2="420" y2="528"/>
+      <line x1="520" y1="528" x2="760" y2="528"/>
+      <line x1="820" y1="528" x2="960" y2="528"/>
+    </g>
+    <!-- house / small station -->
+    <path d="M360 500 L360 280 L600 160 L840 280 L840 500"/>
+    <path d="M320 292 L600 148 L880 292" stroke-width="4"/>
+    <!-- hanging sign -->
+    <line x1="600" y1="205" x2="600" y2="238"/>
+    <rect x="512" y="238" width="176" height="64" fill="#ffffff"/>
+    <text x="600" y="282" text-anchor="middle" font-family="-apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif" font-size="34" font-weight="700" fill="#1a1a1a" stroke="none" letter-spacing="8">开张</text>
+    <!-- door open -->
+    <rect x="548" y="380" width="104" height="120"/>
+    <path d="M548 380 L500 402 L500 500 L548 500" stroke="#8a8a8a"/>
+    <circle cx="636" cy="442" r="4" fill="#2b2b2b"/>
+    <!-- windows with warm lines -->
+    <rect x="400" y="350" width="92" height="92"/>
+    <line x1="446" y1="350" x2="446" y2="442"/>
+    <line x1="400" y1="396" x2="492" y2="396"/>
+    <rect x="708" y="350" width="92" height="92"/>
+    <line x1="754" y1="350" x2="754" y2="442"/>
+    <line x1="708" y1="396" x2="800" y2="396"/>
+    <!-- lanterns -->
+    <line x1="392" y1="292" x2="392" y2="322"/>
+    <ellipse cx="392" cy="342" rx="20" ry="24"/>
+    <line x1="808" y1="292" x2="808" y2="322"/>
+    <ellipse cx="808" cy="342" rx="20" ry="24"/>
+    <!-- sun and birds -->
+    <circle cx="950" cy="130" r="36"/>
+    <g stroke="#8a8a8a">
+      <path d="M210 150 q14 -14 28 0 q14 -14 28 0"/>
+      <path d="M270 110 q11 -11 22 0 q11 -11 22 0"/>
+    </g>
+    <!-- path stones -->
+    <g stroke="#b5b5b5">
+      <ellipse cx="600" cy="522" rx="46" ry="8"/>
+      <ellipse cx="600" cy="548" rx="64" ry="9"/>
+    </g>
+    <!-- small plant -->
+    <path d="M300 500 L306 468 L338 468 L344 500 Z"/>
+    <path d="M322 468 Q322 438 302 428 M322 468 Q324 434 346 424 M322 468 Q318 444 322 426" stroke="#6f6f6f"/>
+  </g>
+</svg>

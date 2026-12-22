@@ -1,46 +1,61 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { fmtDate, readingMinutes } from '../../utils/posts';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({
+  const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+  );
+  return posts.map((post, i) => ({
     params: { slug: post.id },
-    props: { post },
+    props: {
+      post,
+      newer: i > 0 ? posts[i - 1] : null,
+      older: i < posts.length - 1 ? posts[i + 1] : null,
+    },
   }));
 }
 
-const { post } = Astro.props;
+const { post, newer, older } = Astro.props;
 const { Content } = await render(post);
-
-const d = post.data.pubDate;
-const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(
-  d.getDate(),
-).padStart(2, '0')}`;
+const { title, description, pubDate, category, cover } = post.data;
+const minutes = readingMinutes(post.body);
 ---
 
-<BaseLayout title={post.data.title} description={post.data.description}>
+<BaseLayout title={title} description={description}>
   <article>
-    <header class="article-header">
-      <time class="post-date" datetime={d.toISOString()}>{dateStr}</time>
-      <h1>{post.data.title}</h1>
-      {
-        post.data.description && (
-          <p class="article-desc">{post.data.description}</p>
-        )
-      }
-      {
-        post.data.tags.length > 0 && (
-          <div class="post-tags">
-            {post.data.tags.map((tag) => (
-              <span class="tag">{tag}</span>
-            ))}
-          </div>
-        )
-      }
-    </header>
+    <a class="back-link" href="/">← 全部文章</a>
+    <h1 class="article-title">{title}</h1>
+    <div class="article-meta mono">
+      {fmtDate(pubDate)} · {minutes} 分钟阅读 · {category}
+    </div>
+    {cover && <img class="article-cover" src={cover} alt={title} />}
     <div class="prose">
       <Content />
     </div>
   </article>
+
+  {
+    (older || newer) && (
+      <nav class="post-nav" aria-label="文章导航">
+        <div class="prev">
+          {older && (
+            <a href={`/posts/${older.id}/`}>
+              <span class="nav-label mono">上一篇</span>
+              <span class="nav-title">{older.data.title}</span>
+            </a>
+          )}
+        </div>
+        <div class="next">
+          {newer && (
+            <a href={`/posts/${newer.id}/`}>
+              <span class="nav-label mono">下一篇</span>
+              <span class="nav-title">{newer.data.title}</span>
+            </a>
+          )}
+        </div>
+      </nav>
+    )
+  }
 </BaseLayout>

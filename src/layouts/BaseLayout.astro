@@ -1,5 +1,5 @@
 ---
-import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR } from '../consts';
+import { SITE_TITLE, SITE_DESCRIPTION, SITE_AUTHOR, GITHUB_URL } from '../consts';
 import '../styles/global.css';
 
 interface Props {
@@ -26,28 +26,69 @@ const year = new Date().getFullYear();
       title={SITE_TITLE}
       href="/rss.xml"
     />
+    <script is:inline>
+      (function () {
+        try {
+          var stored = localStorage.getItem('theme');
+          var theme =
+            stored ||
+            (window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light');
+          if (theme === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
-    <header class="site-header">
-      <div class="wrap">
-        <a class="site-title" href="/">{SITE_TITLE}</a>
-        <nav class="site-nav">
-          <a href="/">文章</a>
-          <a href="/about/">关于</a>
-          <a href="/rss.xml">RSS</a>
-        </nav>
-      </div>
-    </header>
     <main class="wrap">
       <slot />
     </main>
     <footer class="site-footer">
-      <div class="wrap">
-        <span>© {year} {SITE_AUTHOR}</span>
-        <span>
-          <a href="https://github.com/LeoWang1991/wang-blog">GitHub</a>
-        </span>
+      <div class="wrap mono">
+        <span class="footer-copy">© {year} {SITE_AUTHOR}</span>
+        <a href={GITHUB_URL}>GitHub</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="/sitemap-index.xml">Sitemap</a>
+        <button
+          class="theme-toggle"
+          id="theme-toggle"
+          type="button"
+          aria-label="切换暗黑模式"
+          title="切换暗黑模式"
+        >
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path>
+          </svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path
+              d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+            ></path>
+          </svg>
+        </button>
       </div>
     </footer>
+    <script is:inline>
+      (function () {
+        var btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        btn.addEventListener('click', function () {
+          var root = document.documentElement;
+          var next =
+            root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          if (next === 'dark') {
+            root.setAttribute('data-theme', 'dark');
+          } else {
+            root.removeAttribute('data-theme');
+          }
+          try {
+            localStorage.setItem('theme', next);
+          } catch (e) {}
+        });
+      })();
+    </script>
   </body>
 </html>
